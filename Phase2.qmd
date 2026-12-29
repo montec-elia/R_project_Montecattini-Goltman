@@ -74,13 +74,13 @@ Our data come mainly from datasets of the World Bank that are redistributed by t
 #usually, Word bank files contains 4 lines that are useless.
 # we can check it the following way 
 
-readLines("Data/alcohol/API_SH.ALC.PCAP.LI_DS2_en_csv_v2_3878.csv", n = 6)
-readLines("Data/health_expenditure/API_SH.XPD.CHEX.GD.ZS_DS2_en_csv_v2_73563.csv", n = 6)
-readLines("Data/gdp_ppp/API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv", n = 6)
-readLines("Data/life_expectancy/API_SP.DYN.LE00.IN_DS2_en_csv_v2_1528.csv", n = 6)
-readLines("Data/mortality_car/API_SH.STA.TRAF.P5_DS2_en_csv_v2_2491.csv", n = 6)
-readLines("Data/education/API_SE.TER.CUAT.BA.ZS_DS2_en_csv_v2_4882.csv", n = 6)
-readLines("Data/out_of_pocket/API_SH.XPD.OOPC.CH.ZS_DS2_en_csv_v2_62345.csv", n = 6)
+readLines("data/alcohol/API_SH.ALC.PCAP.LI_DS2_en_csv_v2_3878.csv", n = 6)
+readLines("data/health_expenditure/API_SH.XPD.CHEX.GD.ZS_DS2_en_csv_v2_73563.csv", n = 6)
+readLines("data/gdp_ppp/API_NY.GDP.PCAP.PP.KD_DS2_en_csv_v2_1629.csv", n = 6)
+readLines("data/life_expectancy/API_SP.DYN.LE00.IN_DS2_en_csv_v2_1528.csv", n = 6)
+readLines("data/mortality_car/API_SH.STA.TRAF.P5_DS2_en_csv_v2_2491.csv", n = 6)
+readLines("data/education/API_SE.TER.CUAT.BA.ZS_DS2_en_csv_v2_4882.csv", n = 6)
+readLines("data/out_of_pocket/API_SH.XPD.OOPC.CH.ZS_DS2_en_csv_v2_62345.csv", n = 6)
 ```
 
 The data for tobacco comes directly from the world health organization.
@@ -89,7 +89,7 @@ The data for tobacco comes directly from the world health organization.
 #| echo: FALSE
 #| include: FALSE
 
-readLines("Data/tobacco.csv", n = 6)
+readLines("data/tobacco.csv", n = 6)
 ```
 
 ### WHO tobacco file
@@ -104,7 +104,7 @@ Tobacco data come from the WHO Global Health Observatory (indicator `M_Est_tob_c
 
 ```{r}
 #| label: tobacco-cleaning
-tobacco <- vroom(here("Data", "tobacco.csv"), show_col_types = FALSE) |>
+tobacco <- vroom(here("data", "tobacco.csv"), show_col_types = FALSE) |>
   filter(`Location type` == "Country", #step1
          Dim1 == "Both sexes") |> #step2 
   select(iso3 = SpatialDimValueCode, #step3
