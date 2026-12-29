@@ -215,6 +215,67 @@ list(tobacco = tobacco, alcohol = alcohol, health_exp = health_exp,
   iwalk(check_unique)
 ```
 
+# Joining the files
+
+```{r}
+#| label: build-panel
+# add one file to the panel, matching on country code and year
+add_file <- function(panel, d) {
+  left_join(panel, select(d, -country),
+            by = c("iso3", "year"),
+            relationship = "one-to-one") # error if a match is duplicated
+}
+
+panel <- out_pocket |>
+  add_file(life_exp) |>
+  add_file(gdp) |>
+  add_file(health_exp) |>
+  add_file(education) |>
+  add_file(alcohol) |>
+  add_file(road_deaths) |>
+  add_file(tobacco) |>
+  left_join(countries, by = "iso3") # region and income group
+
+# the joins must not add or remove any row
+stopifnot(nrow(panel) == nrow(out_pocket))
+```
+
+```{r}
+#| label: check-joins
+# for one file: how many rows find a match in the out-of-pocket file
+check_join <- function(d, name) {
+  lost <- anti_join(d, out_pocket, by = c("iso3", "year"))
+  never <- filter(d, !iso3 %in% out_pocket$iso3) # countries never matched
+  tibble(
+    File = name,
+    Rows = nrow(d),
+    Matched = nrow(d) - nrow(lost),
+    `Lost: before 2000` = sum(lost$year < min(out_pocket$year)),
+    `Lost: from 2000` = sum(lost$year >= min(out_pocket$year)),
+    `Countries never matched` = n_distinct(never$iso3),
+    `Their codes` = paste(unique(never$iso3), collapse = ", ")
+  )
+}
+
+list("Life expectancy" = life_exp, "GDP per capita" = gdp,
+     "Health expenditure" = health_exp, "Education" = education,
+     "Alcohol" = alcohol, "Road deaths" = road_deaths,
+     "Tobacco (WHO)" = tobacco) |>
+  imap(check_join) |>
+  list_rbind() |>
+  kable(caption = "Rows of each file matched with the out-of-pocket file")
+```
+
+```{r}
+#| label: missing-values
+panel |>
+  summarise(across(oop_share:tobacco_use_pct, ~ sum(is.na(.x)))) |>
+  pivot_longer(everything(), names_to = "Variable", values_to = "Missing") |>
+  mutate(`Missing (%)` = round(100 * Missing / nrow(panel), 1)) |>
+  kable(caption = "Missing values in the panel")
+```
+
+
 # Tables
 
 For each of the variables, the function `info()` describes the main characteristics of each file associated.
