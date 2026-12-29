@@ -101,16 +101,20 @@ Tobacco data come from the WHO Global Health Observatory (indicator `M_Est_tob_c
 1.  We keep only rows whose location type is `Country`.
 2.  We keep the estimates for both sexes, to get one row per country and year.
 3.  We keep four columns: country code, country name, year and the prevalence.
+4.  We keep only the obsetvation before 2024 (we drop the projections). 
 
 ```{r}
 #| label: tobacco-cleaning
 tobacco <- vroom(here("data", "tobacco.csv"), show_col_types = FALSE) |>
-  filter(`Location type` == "Country", #step1
-         Dim1 == "Both sexes") |> #step2 
-  select(iso3 = SpatialDimValueCode, #step3
+  filter(IndicatorCode == "M_Est_tob_curr_std", # one indicator only
+         `Location type` == "Country",
+         Dim1 == "Both sexes",
+         Period <= 2024) |> # drop the projections
+  select(iso3 = SpatialDimValueCode,
          country = Location,
          year = Period,
          tobacco_use_pct = FactValueNumeric)
+
 ```
 
 ### World Bank files (WDI)
@@ -194,6 +198,21 @@ road_deaths <- read_wb(
 education <- read_wb(
   here("data", "education", "API_SE.TER.CUAT.BA.ZS_DS2_en_csv_v2_4882.csv"),
   "education_ba")
+```
+
+
+```{r}
+#| label: check-duplicates
+#| include: false
+check_unique <- function(d, name) {
+  n_dup <- nrow(d) - nrow(distinct(d, iso3, year))
+  if (n_dup > 0) stop(name, ": ", n_dup, " duplicated country-years")
+}
+
+list(tobacco = tobacco, alcohol = alcohol, health_exp = health_exp,
+     out_pocket = out_pocket, gdp = gdp, life_exp = life_exp,
+     road_deaths = road_deaths, education = education) |>
+  iwalk(check_unique)
 ```
 
 # Tables
