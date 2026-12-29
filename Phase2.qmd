@@ -379,16 +379,10 @@ life_exp |>
 More interesting : life expectancy according to out of pocket expenditure :
 
 ```{r}
-#| echo: FALSE
-#need to join the two datasets first 
-
-panel <- life_exp |>
-  left_join(out_pocket, by = c("iso3", "year"))
-
-library(ggplot2)
-
+#| echo: false
+#| message: false
 ggplot(panel, aes(x = oop_share, y = life_expectancy)) +
-  geom_point(alpha=0.3) +
+  geom_point(alpha = 0.3) +
   geom_smooth(method = "lm", se = TRUE, color = "red") +
   labs(
     title = "Life expectancy according to out-of-pocket expenditure",
